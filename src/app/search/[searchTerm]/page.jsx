@@ -1,18 +1,51 @@
-import Results from '@/components/Results';
-const API_KEY = 'c94236690ec6de515882161b84660a49';
+import Link from 'next/link';
+import MovieCard from '@/components/MovieCard';
+import { searchMovies } from '@/lib/tmdb';
+
+export const revalidate = 600;
+
+export async function generateMetadata({ params }) {
+  const term = decodeURIComponent(params.searchTerm || '');
+  return { title: `نتايج البحث عن ${term} — Mo Movie` };
+}
+
 export default async function SearchPage({ params }) {
-  const seachTerm = params.searchTerm;
-  const res = await fetch(
-    `https://api.themoviedb.org/3/search/movie?api_key=${API_KEY}&query=${seachTerm}&language=en-US&page=1&include_adult=false`
-  );
-  const data = await res.json();
-  const results = data.results;
+  const term = decodeURIComponent(params.searchTerm || '').trim();
+  let results = [];
+  try {
+    results = await searchMovies(term);
+  } catch (e) {
+    results = [];
+  }
+  const movies = results.filter((m) => m.poster_path);
+
   return (
-    <div>
-      {results &&
-        results.length ===
-        <h1 className='text-center pt-6'>No results found</h1>}
-      {results && <Results results={results} />}
-    </div>
+    <>
+      <div className="page-head">
+        <h1 className="page-title">نتايج البحث عن «{term}»</h1>
+        <p className="page-sub">
+          {movies.length ? `${movies.length} فيلم ظاهر في أول صفحة نتايج` : 'مفيش نتايج مطابقة'}
+        </p>
+      </div>
+
+      {movies.length ? (
+        <div className="grid">
+          {movies.map((movie) => (
+            <MovieCard key={movie.id} movie={movie} />
+          ))}
+        </div>
+      ) : (
+        <div className="empty">
+          <h2>مفيش فيلم بالاسم ده</h2>
+          <p>
+            جرّب تكتب الاسم بالعربي أو بالإنجليزي، أو تدوّر بجزء من اسم الفيلم. ولو الفيلم جديد جداً على
+            TMDB ممكن مايكونش متضاف لسه.
+          </p>
+          <Link href="/" className="btn btn-primary">
+            رجوع للرئيسية
+          </Link>
+        </div>
+      )}
+    </>
   );
 }
