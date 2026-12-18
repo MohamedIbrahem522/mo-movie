@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import MenuItem from './MenuItem';
 import { AiFillHome } from 'react-icons/ai';
 import { BsFillInfoCircleFill } from 'react-icons/bs';
@@ -15,8 +15,10 @@ export default function Header() {
         <MenuItem title='about' address='/about' Icon={BsFillInfoCircleFill} />
       </div>
       <div className='flex   p-3 lg:text-lg justify-center gap-8 '>
-      <NavbarItem title='Trending' param='fetchTrending' />
-      <NavbarItem title='Top Rated' param='fetchTopRated' />
+      <Suspense fallback={null}>
+        <NavbarItem title='Trending' param='fetchTrending' />
+        <NavbarItem title='Top Rated' param='fetchTopRated' />
+      </Suspense>
     </div>
 
       <div className='flex items-center gap-4'>
