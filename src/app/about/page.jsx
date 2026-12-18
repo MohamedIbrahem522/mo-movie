@@ -1,21 +1,38 @@
-import React from 'react';
+export const metadata = {
+  title: 'عن الموقع — Mo Movie',
+  description: 'Mo Movie دليل أفلام بالعربي يعتمد على بيانات TMDB: استكشاف وتقييمات وقصص وطاقم تمثيل، من غير بث ولا حسابات.',
+};
 
 export default function About() {
   return (
-    <div className='max-w-6xl mx-auto p-8 space-y-4'>
-      <h1 className='text-4xl font-bold text-gray-950 mt-10'>About</h1>
-      <p className='text-lg text-gray-450 leading-relaxed'>
-        Welcome to Mo Movie, your ultimate destination for everything related to movies and entertainment!
-      </p>
-      <p className='text-lg text-gray-450 leading-relaxed'>
-        Founded by <span className='text-gray-950 font-bold'>Eng: Mohamed Ibrahem</span>, Mo Movie was created to curate a comprehensive database of movies from around the globe. As a passionate movie enthusiast, I envisioned this platform to not only share my love for cinema but also to foster a community where movie lovers can discover, discuss, and celebrate films of all genres.
-      </p>
-      <p className='text-lg text-gray-450 leading-relaxed'>
-        Our mission at Mo Movie is to enhance your movie-watching experience by providing up-to-date information on the latest releases, engaging community forums, and insightful reviews. Whether you&apos;re seeking movie recommendations, staying informed with the latest news, or engaging in discussions with fellow cinephiles, Mo Movie is your go-to destination.
-      </p>
-      <p className='text-lg text-gray-450 leading-relaxed'>
-        Thank you for joining us on this cinematic journey. Explore Mo Movie, connect with our community, and immerse yourself in the world of movies!
-      </p>
-    </div>
+    <>
+      <div className="page-head">
+        <h1 className="page-title">عن الموقع</h1>
+        <p className="page-sub">إيه اللي بيعمله Mo Movie وإيه اللي ما بيعملهوش</p>
+      </div>
+
+      <section className="section" style={{ paddingBottom: 40 }}>
+        <p className="story">
+          Mo Movie دليل أفلام بالعربي. بتلاقي فيه الأفلام الرايجة، الأعلى تقييماً، وأفلام عربية ومصرية،
+          وصفحة لكل فيلم فيها القصة والتقييم ومدة الفيلم والأقسام وطاقم التمثيل. تقدر تدوّر بالعربي أو
+          بالإنجليزي، وتجمع الأفلام اللي عاجبتك في قائمة بتتحفظ في المتصفح.
+        </p>
+        <p className="story" style={{ marginTop: 18 }}>
+          البيانات كلها جاية من قاعدة بيانات الأفلام <strong>TMDB</strong> باللغة العربية، ولو فيلم معين
+          ما لوش وصف عربي على TMDB بيتكتب في مكانه إن الوصف العربي مش متاح، بدل ما الصفحة تطلع فاضية.
+        </p>
+        <p className="story" style={{ marginTop: 18 }}>
+          الموقع ما بيشغّلش أفلام ولا مسلسلات، وما فيهوش حسابات ولا اشتراكات ولا إعلانات، وما بيبيعش
+          تذاكر. هو واجهة استكشاف بس: بتقرا عن الفيلم وتعرف تفاصيله، وبعدها تشوفه من المكان اللي تحبه.
+        </p>
+        <p className="story" style={{ marginTop: 18 }}>
+          القائمة بتاعتك محفوظة في متصفحك على الجهاز اللي بتستخدمه، فلو مسحت بيانات المتصفح أو فتحت الموقع
+          من جهاز تاني مش هتلاقيها.
+        </p>
+        <p className="story" style={{ marginTop: 26 }}>
+          تصميم وتطوير: <a href="https://my-portfolio-gamma-five-35.vercel.app/" target="_blank" rel="noreferrer" style={{ color: 'var(--gold)', fontWeight: 700 }}>محمد إبراهيم</a>
+        </p>
+      </section>
+    </>
   );
 }
