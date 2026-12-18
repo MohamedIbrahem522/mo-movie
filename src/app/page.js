@@ -1,24 +1,70 @@
-import Results from '@/components/Results';
+import Hero from '@/components/Hero';
+import Row from '@/components/Row';
+import {
+  getTrending,
+  getTopRated,
+  getNowPlaying,
+  getArabicMovies,
+  getEgyptianMovies,
+  getAnimation,
+} from '@/lib/tmdb';
 
-const API_KEY = 'c94236690ec6de515882161b84660a49';
+export const revalidate = 3600;
 
-export default async function Home({ searchParams }) {
-  const genre = searchParams.genre || 'fetchTrending';
-  const res = await fetch(
-    `https://api.themoviedb.org/3${
-      genre === 'fetchTopRated' ? `/movie/top_rated` : `/trending/all/week`
-    }?api_key=${API_KEY}&language=en-US&page=1`,
-    { next: { revalidate: 10000 } }
-  );
-  const data = await res.json();
-  if (!res.ok) {
-    throw new Error('Failed to fetch data');
-  }
-  const results = data.results;
+export default async function Home() {
+  const [trending, arabic, egyptian, topRated, nowPlaying, animation] = await Promise.all([
+    getTrending(),
+    getArabicMovies(),
+    getEgyptianMovies(),
+    getTopRated(),
+    getNowPlaying(),
+    getAnimation(),
+  ]);
+
+  const featured =
+    trending.find((m) => m.backdrop_path && (m.overview || '').length > 80) ||
+    trending.find((m) => m.backdrop_path) ||
+    trending[0];
 
   return (
-    <div>
-      <Results results={results} />
-    </div>
+    <>
+      {featured ? <Hero movie={featured} /> : null}
+      <Row
+        title="الأكثر رواجاً الأسبوع ده"
+        subtitle="اللي الناس بتتفرج عليه وبتدور عليه أكتر"
+        items={trending}
+        href="/browse?type=trending"
+      />
+      <Row
+        title="أفلام عربية"
+        subtitle="من مصر والخليج والشام وشمال أفريقيا"
+        items={arabic}
+        href="/browse?type=arabic"
+      />
+      <Row
+        title="سينما مصرية"
+        subtitle="أفلام مصرية من كل الأجيال"
+        items={egyptian}
+        href="/browse?type=egyptian"
+      />
+      <Row
+        title="الأعلى تقييماً على الإطلاق"
+        subtitle="أفلام شايلها النقاد والجمهور في مكانة عالية"
+        items={topRated}
+        href="/browse?type=top-rated"
+      />
+      <Row
+        title="يُعرض حالياً"
+        subtitle="أفلام لسه في السينمات"
+        items={nowPlaying}
+        href="/browse?type=now-playing"
+      />
+      <Row
+        title="أنيميشن للعيلة"
+        subtitle="حاجات تتحضر مع الأطفال أو تتفرج عليها لوحدك"
+        items={animation}
+        href="/browse?type=animation"
+      />
+    </>
   );
 }

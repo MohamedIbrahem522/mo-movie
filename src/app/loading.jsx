@@ -1,9 +1,17 @@
-import Image from 'next/image';
-
 export default function Loading() {
   return (
-    <div className='flex justify-center mt-16'>
-      <Image className='h-52' src='/spinner.svg' alt='loading...' width={208} height={208} />
+    <div aria-busy="true" aria-live="polite">
+      <div style={{ height: 'min(60vh, 480px)', background: 'linear-gradient(150deg, rgba(255,255,255,0.05), rgba(255,255,255,0.01))' }} />
+      {[0, 1, 2].map((row) => (
+        <div className="skeleton-row" key={row}>
+          <div className="skeleton-line" />
+          <div className="skeleton-cards">
+            {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+              <div className="skeleton-card" key={i} />
+            ))}
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
