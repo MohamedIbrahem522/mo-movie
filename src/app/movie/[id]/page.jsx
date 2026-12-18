@@ -1,41 +1,157 @@
-import Image from 'next/image';
-const API_KEY = 'c94236690ec6de515882161b84660a49';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import WatchButton from '@/components/WatchButton';
+import Row from '@/components/Row';
+import {
+  getMovie,
+  backdropUrl,
+  posterUrl,
+  profileUrl,
+  titleOf,
+  originalTitleOf,
+  overviewOf,
+  yearOf,
+  ratingOf,
+  genresOf,
+  runtimeText,
+  languageOf,
+  statusOf,
+  moneyText,
+  releaseText,
+} from '@/lib/tmdb';
+
+export const revalidate = 3600;
+
+export async function generateMetadata({ params }) {
+  try {
+    const movie = await getMovie(params.id);
+    return {
+      title: `${titleOf(movie)} — Mo Movie`,
+      description: overviewOf(movie).slice(0, 160),
+    };
+  } catch (e) {
+    return { title: 'فيلم — Mo Movie' };
+  }
+}
+
 export default async function MoviePage({ params }) {
-  const movieId = params.id;
-  const res = await fetch(
-    `https://api.themoviedb.org/3/movie/${movieId}?api_key=${API_KEY}`
+  let movie;
+  try {
+    movie = await getMovie(params.id);
+  } catch (e) {
+    notFound();
+  }
+  if (!movie || movie.success === false) notFound();
+
+  const title = titleOf(movie);
+  const original = originalTitleOf(movie);
+  const backdrop = backdropUrl(movie.backdrop_path || movie.poster_path, 'w1280');
+  const poster = posterUrl(movie.poster_path, 'w500');
+  const genres = genresOf(movie);
+  const crew = movie.credits?.crew || [];
+  const directors = crew.filter((p) => p.job === 'Director').map((p) => p.name);
+  const writers = [...new Set(crew.filter((p) => ['Screenplay', 'Writer', 'Story'].includes(p.job)).map((p) => p.name))];
+  const cast = (movie.credits?.cast || []).filter((p) => p.name).slice(0, 14);
+  const similar = (movie.similar?.results || []).filter(
+    (m) => String(m.id) !== String(movie.id) && m.poster_path
   );
-  const movie = await res.json();
+
+  const facts = [
+    ['التقييم', movie.vote_average ? `★ ${ratingOf(movie)} من 10` : null],
+    ['عدد التقييمات', movie.vote_count ? movie.vote_count.toLocaleString('en-US') : null],
+    ['المدة', runtimeText(movie.runtime)],
+    ['تاريخ الإصدار', releaseText(movie)],
+    ['اللغة الأصلية', languageOf(movie.original_language)],
+    ['الحالة', statusOf(movie)],
+    ['المخرج', directors.length ? directors.join('، ') : null],
+    ['السيناريو', writers.length ? writers.slice(0, 3).join('، ') : null],
+    ['الميزانية', moneyText(movie.budget)],
+    ['الإيرادات', moneyText(movie.revenue)],
+  ].filter(([, value]) => Boolean(value));
 
   return (
-<div className='w-full '>
-  <div className='p-4 md:pt-8 flex flex-col md:flex-row items-center max-w-6xl mx-auto md:space-x-6 '>
-    <Image
-      src={`https://image.tmdb.org/t/p/original/${
-        movie.backdrop_path || movie.poster_path
-      }`}
-      width={500}
-      height={300}
-      className='rounded-lg '
-      style={{ maxWidth: '380px', height: '400px' }}
-      alt={movie.title || movie.name}
-    />
-    <div className='p-2 mb-10'>
-      <h1 className='text-lg mb-6 font-bold'>
-        {movie.title || movie.name}
-      </h1>
-      <p className='text-lg mb-6'>{movie.overview}</p>
-      <p className='mb-5'>
-        <span className='font-semibold mr-1  '>Date Released:</span>
-        {movie.release_date || movie.first_air_date}
-      </p>
-      <p className='mb-3'>
-        <span className='font-semibold mr-1'>Rating:</span>
-        {movie.vote_average}
-      </p>
-    </div>
-  </div>
-</div>
+    <>
+      <section className="detail-hero">
+        {backdrop ? <div className="detail-bg" style={{ backgroundImage: `url(${backdrop})` }} /> : null}
+        <div className="detail-inner">
+          <div className="detail-top">
+            <div className="detail-poster">
+              {poster ? <img src={poster} alt={title} /> : <div className="card-fallback">{title}</div>}
+            </div>
+            <div className="detail-head">
+              <h1 className="detail-title">{title}</h1>
+              {original ? <p className="detail-original">{original}</p> : null}
+              <div className="detail-meta">
+                {movie.vote_average ? <span className="hero-rating">★ {ratingOf(movie)}</span> : null}
+                {yearOf(movie) ? <span>{yearOf(movie)}</span> : null}
+                {runtimeText(movie.runtime) ? <span>{runtimeText(movie.runtime)}</span> : null}
+                {movie.vote_count ? <span>{movie.vote_count.toLocaleString('en-US')} تقييم</span> : null}
+              </div>
+              {genres.length ? (
+                <div className="chips">
+                  {genres.map((g) => (
+                    <span key={g} className="chip">
+                      {g}
+                    </span>
+                  ))}
+                </div>
+              ) : null}
+              <div className="detail-actions">
+                <WatchButton movie={movie} variant="primary" />
+                <Link href="/" className="btn btn-ghost">
+                  رجوع للرئيسية
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
+      <div className="detail-body">
+        <div className="detail-main">
+          <div className="block">
+            <h2 className="section-title">القصة</h2>
+            <p className="story">{overviewOf(movie)}</p>
+          </div>
+
+          {cast.length ? (
+            <div className="block">
+              <h2 className="section-title">طاقم التمثيل</h2>
+              <div className="cast-list">
+                {cast.map((person) => (
+                  <div className="cast-item" key={person.id || person.credit_id}>
+                    <div className="cast-photo">
+                      {person.profile_path ? (
+                        <img src={profileUrl(person.profile_path)} alt={person.name} loading="lazy" />
+                      ) : (
+                        <span>{person.name.trim().charAt(0)}</span>
+                      )}
+                    </div>
+                    <p className="cast-name">{person.name}</p>
+                    {person.character ? <p className="cast-role">{person.character}</p> : null}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
+        </div>
+
+        <aside className="detail-aside">
+          <div className="facts">
+            <h3>بطاقة الفيلم</h3>
+            <dl style={{ margin: 0 }}>
+              {facts.map(([label, value]) => (
+                <div className="fact" key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </aside>
+      </div>
+
+      {similar.length ? <Row title="أفلام شبه كده" items={similar.slice(0, 18)} /> : null}
+    </>
   );
 }
